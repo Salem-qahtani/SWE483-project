@@ -7,7 +7,7 @@ import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.appcompat.app.AlertDialog
 import com.ksu.swe483.vitrine.data.local.TokenManager
 import com.ksu.swe483.vitrine.databinding.ActivityMainBinding
 import com.ksu.swe483.vitrine.ui.auth.LoginActivity
@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Overflow menu ----------------
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
+        menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
 
@@ -107,14 +107,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmLogout() {
-        MaterialAlertDialogBuilder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.logout_title)
             .setMessage(R.string.logout_message)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.menu_logout) { _, _ ->
+            .setPositiveButton(R.string.menu_logout) { dialog, _ ->
+                dialog.dismiss()
                 TokenManager.clear()
                 goToLogin()
             }
+            .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.dismiss() }
             .show()
     }
 

@@ -88,6 +88,6 @@ class LoginActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val EXTRA_SESSION_EXPIRED = "session_expired"
+        const val EXTRA_SESSION_EXPIRED = "EXTRA_SESSION_EXPIRED"
     }
 }

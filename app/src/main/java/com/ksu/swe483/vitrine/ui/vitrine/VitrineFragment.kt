@@ -1,6 +1,5 @@
 package com.ksu.swe483.vitrine.ui.vitrine
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.net.Uri
@@ -125,11 +124,17 @@ class VitrineFragment : Fragment() {
         }
     }
 
-    /** Starts an implicit Intent, or tells the user no app can handle it (e.g. no dialer on a tablet). */
+    /**
+     * Starts an implicit Intent, or tells the user no app can handle it (e.g. no dialer on a tablet).
+     * resolveActivity() guard as in Lecture 3. On Android 11+ it only "sees" apps declared in the
+     * manifest's <queries> block, which is why tel: and mailto: are listed there.
+     * (We build the Uri with Uri.fromParts instead of Uri.parse so special characters in the
+     * server's data are encoded and can't add extra mailto: fields.)
+     */
     private fun openIntent(intent: Intent) {
-        try {
+        if (intent.resolveActivity(requireContext().packageManager) != null) {
             startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
+        } else {
             requireContext().toast(getString(R.string.error_no_app))
         }
     }

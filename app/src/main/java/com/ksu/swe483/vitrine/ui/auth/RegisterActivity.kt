@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.appcompat.app.AlertDialog
 import com.ksu.swe483.vitrine.MainActivity
 import com.ksu.swe483.vitrine.R
 import com.ksu.swe483.vitrine.databinding.ActivityRegisterBinding
@@ -96,11 +96,14 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun showConfirmEmailDialog() {
-        MaterialAlertDialogBuilder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.register_confirm_email_title)
             .setMessage(R.string.register_confirm_email_message)
             .setCancelable(false)
-            .setPositiveButton(R.string.ok) { _, _ -> finish() }   // back to the login screen
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                dialog.dismiss()
+                finish()   // back to the login screen
+            }
             .show()
     }
 
