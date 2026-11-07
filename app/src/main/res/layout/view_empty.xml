@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shared empty state (the API returned []). Use it with:
+        <include android:id="@+id/emptyView" layout="@layout/view_empty" android:visibility="gone" />
+    then binding.emptyView.tvEmptyMessage.text = getString(R.string.your_empty_message)
+    and optionally binding.emptyView.ivEmptyIcon.setImageResource(R.drawable.ic_favorite)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <ImageView
+        android:id="@+id/ivEmptyIcon"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:contentDescription="@string/cd_empty_icon"
+        android:src="@drawable/ic_empty_box" />
+
+    <TextView
+        android:id="@+id/tvEmptyMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+</LinearLayout>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/swipeRefresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.vitrine.VitrineFragment">
+
+    <!-- The scroll view is the direct child so pull-to-refresh only triggers at the top. -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/contentLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/ivLogo"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:contentDescription="@string/cd_vitrine_logo"
+                    android:scaleType="centerCrop"
+                    tools:src="@drawable/ic_image_placeholder" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            tools:text="Artisan Roast &amp; Bakery" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:textColor="@color/white"
+                            app:chipStrokeWidth="0dp"
+                            tools:text="@string/vitrine_status_active" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        tools:text="Handcrafted specialty coffee and fresh French pastries baked daily." />
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="?attr/materialCardViewOutlinedStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingVertical="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="8dp"
+                                android:text="@string/vitrine_contact_title"
+                                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                            <!-- Tapping opens the dialer (Intent.ACTION_DIAL) -->
+                            <TextView
+                                android:id="@+id/tvPhone"
+                                style="@style/Widget.Vitrine.ContactRow"
+                                app:drawableStartCompat="@drawable/ic_phone"
+                                tools:text="+966 50 111 0001" />
+
+                            <!-- Tapping opens an email app (Intent.ACTION_SENDTO) -->
+                            <TextView
+                                android:id="@+id/tvEmail"
+                                style="@style/Widget.Vitrine.ContactRow"
+                                app:drawableStartCompat="@drawable/ic_email"
+                                tools:text="contact@artisanbakes.edu" />
+
+                            <TextView
+                                android:id="@+id/tvAddress"
+                                style="@style/Widget.Vitrine.ContactRow"
+                                android:background="@null"
+                                android:clickable="false"
+                                android:focusable="false"
+                                app:drawableStartCompat="@drawable/ic_location"
+                                tools:text="KSU Campus, Building 31 Food Court, Riyadh" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </LinearLayout>
+
+            <include
+                android:id="@+id/loadingView"
+                layout="@layout/view_loading"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/errorView"
+                layout="@layout/view_error"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/emptyView"
+                layout="@layout/view_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

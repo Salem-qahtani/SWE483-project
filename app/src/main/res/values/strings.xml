@@ -1,3 +1,81 @@
 <resources>
     <string name="app_name">Vitrine</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_vitrine">Vitrine</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_cart">Cart</string>
+
+    <!-- Overflow menu -->
+    <string name="menu_profile">Profile</string>
+    <string name="menu_orders">My Orders</string>
+    <string name="menu_logout">Logout</string>
+
+    <!-- Shared states -->
+    <string name="retry">Retry</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="cd_loading">Loading</string>
+    <string name="cd_error_icon">Error</string>
+    <string name="cd_empty_icon">Nothing here</string>
+
+    <!-- Errors (ErrorHandler) -->
+    <string name="error_cart_empty">Your cart is empty. Add items before placing an order.</string>
+    <string name="error_product_unavailable">One or more items in your cart is out of stock.</string>
+    <string name="error_session_expired">Your session expired. Please log in again.</string>
+    <string name="error_forbidden">You don\'t have permission to perform this action.</string>
+    <string name="error_offline">No connection. Check your internet and try again.</string>
+    <string name="error_generic">Something went wrong (error %1$d). Please try again.</string>
+    <string name="error_bad_response">The server sent an unexpected response. Please try again.</string>
+    <string name="error_unexpected">Something went wrong. Please try again.</string>
+    <string name="error_no_app">No app found to handle this action.</string>
+
+    <!-- Validation -->
+    <string name="error_required">This field is required</string>
+    <string name="error_invalid_email">Enter a valid email address</string>
+    <string name="error_password_short">Password must be at least %1$d characters</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+    <string name="error_invalid_phone">Enter a valid phone number, e.g. +966501234567</string>
+
+    <!-- Login -->
+    <string name="login_title">Welcome to Vitrine</string>
+    <string name="login_subtitle">Log in to browse and order</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="action_login">Log in</string>
+    <string name="action_go_to_register">Don\'t have an account? Create one</string>
+
+    <!-- Register -->
+    <string name="register_title">Create an account</string>
+    <string name="hint_full_name">Full name</string>
+    <string name="hint_phone">Phone</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="action_register">Create account</string>
+    <string name="action_go_to_login">Already have an account? Log in</string>
+    <string name="register_confirm_email_title">Check your email</string>
+    <string name="register_confirm_email_message">Your account was created. Confirm your email address, then log in.</string>
+    <string name="ok">OK</string>
+
+    <!-- Logout -->
+    <string name="logout_title">Log out?</string>
+    <string name="logout_message">You will need to log in again to use the app.</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Vitrine -->
+    <string name="vitrine_empty">No vitrine assigned to your group.</string>
+    <string name="vitrine_status_active">Open</string>
+    <string name="vitrine_status_inactive">Closed</string>
+    <string name="vitrine_contact_title">Contact</string>
+    <string name="cd_vitrine_logo">Vitrine logo</string>
+    <string name="not_available">Not available</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="label_email">Email</string>
+    <string name="label_role">Role</string>
+    <string name="action_edit">Edit profile</string>
+    <string name="action_save">Save</string>
+    <string name="profile_saved">Profile updated</string>
+    <string name="profile_not_found">Profile not found.</string>
+    <string name="profile_update_failed">Your profile could not be updated.</string>
 </resources>
