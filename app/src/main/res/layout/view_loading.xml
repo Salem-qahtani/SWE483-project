@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shared loading state. Use it with:
+        <include android:id="@+id/loadingView" layout="@layout/view_loading" android:visibility="gone" />
+    then binding.loadingView.root.show() / .hide()
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:contentDescription="@string/cd_loading" />
+
+</FrameLayout>
