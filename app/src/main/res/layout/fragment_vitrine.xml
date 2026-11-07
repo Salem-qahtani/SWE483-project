@@ -97,7 +97,6 @@
                             <TextView
                                 android:id="@+id/tvPhone"
                                 style="@style/Widget.Vitrine.ContactRow"
-                                android:contentDescription="@string/cd_phone"
                                 app:drawableStartCompat="@drawable/ic_phone"
                                 tools:text="+966 50 111 0001" />
 
@@ -105,7 +104,6 @@
                             <TextView
                                 android:id="@+id/tvEmail"
                                 style="@style/Widget.Vitrine.ContactRow"
-                                android:contentDescription="@string/cd_email"
                                 app:drawableStartCompat="@drawable/ic_email"
                                 tools:text="contact@artisanbakes.edu" />
 
@@ -114,7 +112,6 @@
                                 style="@style/Widget.Vitrine.ContactRow"
                                 android:background="@null"
                                 android:clickable="false"
-                                android:contentDescription="@string/cd_address"
                                 android:focusable="false"
                                 app:drawableStartCompat="@drawable/ic_location"
                                 tools:text="KSU Campus, Building 31 Food Court, Riyadh" />

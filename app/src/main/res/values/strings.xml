@@ -67,9 +67,6 @@
     <string name="vitrine_status_inactive">Closed</string>
     <string name="vitrine_contact_title">Contact</string>
     <string name="cd_vitrine_logo">Vitrine logo</string>
-    <string name="cd_phone">Phone</string>
-    <string name="cd_email">Email</string>
-    <string name="cd_address">Address</string>
     <string name="not_available">Not available</string>
 
     <!-- Profile -->

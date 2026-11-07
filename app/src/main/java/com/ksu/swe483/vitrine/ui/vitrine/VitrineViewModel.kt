@@ -19,7 +19,14 @@ import kotlinx.coroutines.launch
  *   - every request inside viewModelScope.launch + try/catch
  *     (re-throw CancellationException first: it means the screen closed, not a failure)
  *   - check NetworkUtils.isOnline() first
+ *   - error = full-screen error view, used only when there is nothing to show.
+ *     If data is already on screen (e.g. a pull-to-refresh fails), use message instead:
+ *     a one-off Snackbar that keeps the old data visible.
  *   - sessionExpired tells the screen to call ErrorHandler.forceLogout()
+ *
+ * Note: a Boolean LiveData such as sessionExpired is re-delivered after rotation.
+ * That's fine for state, but for one-off events (navigate, toast) use a nullable value
+ * and reset it after handling, like message + onMessageShown().
  */
 class VitrineViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -30,8 +37,13 @@ class VitrineViewModel(application: Application) : AndroidViewModel(application)
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
+    /** Full-screen error (nothing to show). */
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
+
+    /** One-off Snackbar text. The screen calls [onMessageShown] after showing it. */
+    private val _message = MutableLiveData<String?>()
+    val message: LiveData<String?> = _message
 
     private val _sessionExpired = MutableLiveData(false)
     val sessionExpired: LiveData<Boolean> = _sessionExpired
@@ -42,12 +54,13 @@ class VitrineViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun loadVitrine() {
+        if (_isLoading.value == true) return   // a request is already running
+
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
-            _error.value = context.getString(R.string.error_offline)
+            showFailure(context.getString(R.string.error_offline))
             return
         }
-        if (_isLoading.value == true) return   // a request is already running
 
         _isLoading.value = true
         _error.value = null
@@ -59,15 +72,24 @@ class VitrineViewModel(application: Application) : AndroidViewModel(application)
                     _vitrine.value = response.body().orEmpty().firstOrNull()
                 } else {
                     _sessionExpired.value = ErrorHandler.isAuthError(response.code())
-                    _error.value = ErrorHandler.getMessage(context, response)
+                    showFailure(ErrorHandler.getMessage(context, response))
                 }
             } catch (e: CancellationException) {
-                throw e   // the screen was closed: not an error, let the coroutine stop
+                throw e
             } catch (e: Exception) {
-                _error.value = ErrorHandler.getMessage(context, e)
+                showFailure(ErrorHandler.getMessage(context, e))
             } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    /** Keep showing old data if we have some; otherwise show the full-screen error. */
+    private fun showFailure(text: String) {
+        if (_vitrine.value != null) _message.value = text else _error.value = text
+    }
+
+    fun onMessageShown() {
+        _message.value = null
     }
 }

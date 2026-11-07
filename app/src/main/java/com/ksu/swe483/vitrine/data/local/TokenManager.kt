@@ -21,6 +21,7 @@ object TokenManager {
     private const val KEY_EMAIL = "user_email"
     private const val KEY_EXPIRES_AT = "expires_at"
     private const val DEFAULT_EXPIRES_IN_SECONDS = 3600
+    private const val EXPIRY_MARGIN_SECONDS = 30
 
     private lateinit var prefs: SharedPreferences
 
@@ -40,7 +41,9 @@ object TokenManager {
             putString(KEY_TOKEN, token)
             putString(KEY_USER_ID, userId)
             putString(KEY_EMAIL, email)
-            putLong(KEY_EXPIRES_AT, System.currentTimeMillis() + seconds * 1000L)
+            // 30 s safety margin: treat the token as expired slightly early rather than
+            // sending one that dies mid-request.
+            putLong(KEY_EXPIRES_AT, System.currentTimeMillis() + (seconds - EXPIRY_MARGIN_SECONDS) * 1000L)
         }
     }
 

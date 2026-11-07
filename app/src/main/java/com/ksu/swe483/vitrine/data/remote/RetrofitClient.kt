@@ -1,5 +1,6 @@
 package com.ksu.swe483.vitrine.data.remote
 
+import android.util.Log
 import com.ksu.swe483.vitrine.BuildConfig
 import com.ksu.swe483.vitrine.data.local.TokenManager
 import com.ksu.swe483.vitrine.util.ANON_KEY
@@ -29,8 +30,10 @@ object RetrofitClient {
                 .header("apikey", ANON_KEY)
                 .header("Content-Type", "application/json")
 
+            // Login/register (auth/v1/...) must not carry an old, possibly expired token.
+            val isAuthCall = chain.request().url.encodedPath.startsWith("/auth/v1/")
             val token = TokenManager.getToken()
-            if (!token.isNullOrEmpty()) {
+            if (!isAuthCall && !token.isNullOrEmpty()) {
                 builder.header("Authorization", "Bearer $token")
             }
             chain.proceed(builder.build())
@@ -41,10 +44,15 @@ object RetrofitClient {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
 
-        // Log full requests/responses in Logcat, but only in debug builds
+        // Log full requests/responses in Logcat (tag "OkHttp"), but only in debug builds
         // (release builds must not log tokens or user data).
         if (BuildConfig.DEBUG) {
-            val logging = HttpLoggingInterceptor().apply {
+            val logging = HttpLoggingInterceptor { line ->
+                // Skip the login/register bodies: they contain the password and tokens.
+                if (!line.contains("\"password\"") && !line.contains("_token\"")) {
+                    Log.d("OkHttp", line)
+                }
+            }.apply {
                 level = HttpLoggingInterceptor.Level.BODY
                 redactHeader("Authorization")   // don't print the user's token in Logcat
             }

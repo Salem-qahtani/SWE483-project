@@ -48,6 +48,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun loadProfile() {
+        if (_isLoading.value == true) return   // a request is already running
+
         val context = getApplication<Application>()
         val userId = TokenManager.getUserId()
         if (userId == null) {

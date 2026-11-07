@@ -9,15 +9,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.google.android.material.snackbar.Snackbar
 import com.ksu.swe483.vitrine.R
 import com.ksu.swe483.vitrine.data.model.Vitrine
 import com.ksu.swe483.vitrine.databinding.FragmentVitrineBinding
 import com.ksu.swe483.vitrine.util.ErrorHandler
-import com.ksu.swe483.vitrine.util.hide
 import com.ksu.swe483.vitrine.util.loadImage
-import com.ksu.swe483.vitrine.util.show
 import com.ksu.swe483.vitrine.util.toast
 
 /**
@@ -48,50 +48,47 @@ class VitrineFragment : Fragment() {
     }
 
     private fun observeViewModel() {
-        // Observer order matters: after rotation LiveData re-delivers the current values in
-        // registration order, so the last one wins. Order: content -> loading -> error.
+        // Every state observer just calls render(), which decides what is visible from ALL
+        // the current values. So the order the observers fire in (e.g. after rotation) doesn't matter.
         viewModel.vitrine.observe(viewLifecycleOwner) { vitrine ->
-            if (vitrine == null) {
-                // Empty list from the API. This usually means the account was registered
-                // without a group_code, so Row Level Security hides every vitrine from it.
-                binding.contentLayout.hide()
-                binding.emptyView.root.show()
-            } else {
-                showVitrine(vitrine)
-                binding.emptyView.root.hide()
-                binding.contentLayout.show()
-            }
+            if (vitrine != null) showVitrine(vitrine)
+            render()
         }
+        viewModel.isLoading.observe(viewLifecycleOwner) { render() }
+        viewModel.error.observe(viewLifecycleOwner) { render() }
 
-        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
-            if (loading) {
-                // Pull-to-refresh shows its own spinner and keeps the old content on screen.
-                if (!binding.swipeRefresh.isRefreshing) {
-                    binding.contentLayout.hide()
-                    binding.emptyView.root.hide()
-                    binding.loadingView.root.show()
-                }
-            } else {
-                binding.loadingView.root.hide()
-                binding.swipeRefresh.isRefreshing = false
+        // One-off messages, e.g. a failed pull-to-refresh while old data stays on screen.
+        viewModel.message.observe(viewLifecycleOwner) { message ->
+            if (message != null) {
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+                viewModel.onMessageShown()   // so it isn't shown again after rotation
             }
-        }
-
-        viewModel.error.observe(viewLifecycleOwner) { message ->
-            if (message == null) {
-                binding.errorView.root.hide()
-            } else {
-                binding.swipeRefresh.isRefreshing = false   // e.g. offline: no request was made
-                binding.contentLayout.hide()
-                binding.emptyView.root.hide()
-                binding.errorView.tvErrorMessage.text = message
-                binding.errorView.root.show()
-            }
+            render()   // stops the pull-to-refresh spinner when no request was made (offline)
         }
 
         viewModel.sessionExpired.observe(viewLifecycleOwner) { expired ->
             if (expired) ErrorHandler.forceLogout(requireContext())
         }
+    }
+
+    /** Shows exactly one of: content, loading, error, empty. */
+    private fun render() {
+        val loading = viewModel.isLoading.value == true
+        val error = viewModel.error.value
+        val vitrine = viewModel.vitrine.value
+        // isInitialized is true once a load has succeeded (even if it returned an empty list).
+        val loaded = viewModel.vitrine.isInitialized
+
+        binding.contentLayout.isVisible = vitrine != null
+        // Refreshing over existing content: the small pull-to-refresh spinner.
+        binding.swipeRefresh.isRefreshing = loading && vitrine != null
+        // Nothing to show yet: the big centred spinner.
+        binding.loadingView.root.isVisible = loading && vitrine == null
+        binding.errorView.root.isVisible = !loading && vitrine == null && error != null
+        binding.errorView.tvErrorMessage.text = error
+        // Empty list from the API. This usually means the account was registered
+        // without a group_code, so Row Level Security hides every vitrine from it.
+        binding.emptyView.root.isVisible = !loading && vitrine == null && error == null && loaded
     }
 
     private fun showVitrine(vitrine: Vitrine) {

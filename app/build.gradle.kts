@@ -29,6 +29,11 @@ android {
         viewBinding = true   // use View Binding everywhere, never findViewById
         buildConfig = true   // needed for BuildConfig.DEBUG (HTTP logging in debug builds only)
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -59,6 +64,8 @@ dependencies {
     implementation(libs.glide)   // approved exception for image loading
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }
