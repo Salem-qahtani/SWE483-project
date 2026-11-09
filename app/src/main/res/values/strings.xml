@@ -86,4 +86,22 @@
     <string name="product_available">Available</string>
     <string name="product_unavailable">Out of stock</string>
     <string name="cd_product_image">Product image</string>
+
+    <!-- Catalog: search and filters -->
+    <string name="hint_search_products">Search products</string>
+    <string name="catalog_empty_search">No products match your search.</string>
+    <string name="cd_filters">Filters</string>
+    <string name="filter_title">Filter products</string>
+    <string name="filter_price_title">Price range</string>
+    <string name="hint_min_price">Min</string>
+    <string name="hint_max_price">Max</string>
+    <string name="currency_sar">SAR</string>
+    <string name="filter_available_only">Available only</string>
+    <string name="filter_apply">Apply</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_price_between">%1$s – %2$s SAR</string>
+    <string name="filter_price_from">From %1$s SAR</string>
+    <string name="filter_price_up_to">Up to %1$s SAR</string>
+    <string name="error_invalid_price">Enter a valid price</string>
+    <string name="error_price_range">Max must be greater than or equal to min</string>
 </resources>

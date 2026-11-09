@@ -16,12 +16,13 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 
 /**
- * Catalog tab (FR3): the vitrine's categories and its products.
+ * Catalog tab: categories + products (FR3) with search and filters (FR4).
  * Follows the same pattern as VitrineViewModel (see the comment there).
  *
  * - categories: shown as chips. null = not loaded yet.
- * - products:   shown as a grid. null = nothing loaded for the current category yet,
- *               emptyList() = loaded, but there are no products (show the empty state).
+ * - products:   shown as a grid. null = nothing loaded for the current filters yet,
+ *               emptyList() = loaded, but nothing matches (show the empty state).
+ * - filters:    what the user picked. Kept here so it survives rotation.
  */
 class CatalogViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -45,9 +46,20 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     private val _sessionExpired = MutableLiveData(false)
     val sessionExpired: LiveData<Boolean> = _sessionExpired
 
-    /** The category chip the user picked. null = "All". Kept here so it survives rotation. */
-    var selectedCategoryId: String? = null
-        private set
+    /** The current search + filters. LiveData so the screen can show the "active filters" chip. */
+    private val _filters = MutableLiveData(ProductFilters())
+    val filters: LiveData<ProductFilters> = _filters
+
+    /** Current filters as a plain value (never null: it starts as ProductFilters()). */
+    val currentFilters: ProductFilters
+        get() = _filters.value ?: ProductFilters()
+
+    /**
+     * Set when the filters change while a request is still running. When that request
+     * finishes we load once more with the newest filters, so typing fast in the search box
+     * never leaves results for an old keyword on screen.
+     */
+    private var reloadWhenDone = false
 
     init {
         // Load once when the ViewModel is created. It survives rotation, so no reload then.
@@ -67,20 +79,59 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Called when the user taps a category chip (null = "All"). */
+    // ---------------- Changing the filters ----------------
+
+    /** Search box text changed. Keeps the current list on screen while the new one loads. */
+    fun setSearchText(text: String) {
+        updateFilters(currentFilters.copy(keyword = ProductFilters.cleanKeyword(text)), clearList = false)
+    }
+
+    /** A category chip was tapped (null = "All"). */
     fun selectCategory(categoryId: String?) {
-        if (categoryId == selectedCategoryId) return   // same chip, nothing to do
-        selectedCategoryId = categoryId
-        // Clear the old list so the old category's products aren't shown under the new chip.
-        // The screen shows the big spinner (or the error view if this load fails).
-        _products.value = null
+        updateFilters(currentFilters.copy(categoryId = categoryId), clearList = true)
+    }
+
+    /** "Apply" in the filter dialog. The values were already validated by the dialog. */
+    fun applyFilters(minPrice: Double?, maxPrice: Double?, availableOnly: Boolean) {
+        updateFilters(
+            currentFilters.copy(minPrice = minPrice, maxPrice = maxPrice, availableOnly = availableOnly),
+            clearList = true
+        )
+    }
+
+    /** "Clear" in the filter dialog, or the X on the active-filters chip. Keeps keyword + category. */
+    fun clearDialogFilters() {
+        applyFilters(minPrice = null, maxPrice = null, availableOnly = false)
+    }
+
+    /**
+     * @param clearList true = hide the old products (big spinner) so they aren't shown
+     *   under the new chip/filters; false = keep them while typing (small spinner).
+     */
+    private fun updateFilters(newFilters: ProductFilters, clearList: Boolean) {
+        if (newFilters == currentFilters) return   // nothing really changed
+        _filters.value = newFilters
+        if (clearList) _products.value = null
+        loadProducts()
+    }
+
+    private fun loadProducts() {
+        if (_isLoading.value == true) {
+            reloadWhenDone = true   // run again with the newest filters when this one ends
+            return
+        }
         startRequest { fetchProducts() }
     }
 
-    /** Asks the API for the products of the selected category ("eq.<id>", or no filter). */
+    /** One request with ALL current filters combined (null ones are left out of the URL). */
     private suspend fun fetchProducts() {
+        val f = currentFilters
         val response = RetrofitClient.api.getProducts(
-            categoryId = selectedCategoryId?.let { "eq.$it" }   // null -> parameter left out
+            name = f.nameParam,
+            categoryId = f.categoryParam,
+            minPrice = f.minPriceParam,
+            maxPrice = f.maxPriceParam,
+            isAvailable = f.availableParam
         )
         if (response.isSuccessful) {
             // An empty list [] is a success: the screen shows the empty state.
@@ -89,6 +140,8 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             handleFailedResponse(response)
         }
     }
+
+    // ---------------- Request plumbing ----------------
 
     /**
      * Shared wrapper for every request on this screen: duplicate-load guard, offline check,
@@ -114,6 +167,11 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                 showFailure(ErrorHandler.getMessage(context, e))
             } finally {
                 _isLoading.value = false
+                // The filters changed while we were loading: load again with the newest ones.
+                if (reloadWhenDone) {
+                    reloadWhenDone = false
+                    loadProducts()
+                }
             }
         }
     }
