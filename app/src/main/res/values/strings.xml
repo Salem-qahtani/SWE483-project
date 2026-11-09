@@ -78,4 +78,12 @@
     <string name="profile_saved">Profile updated</string>
     <string name="profile_not_found">Profile not found.</string>
     <string name="profile_update_failed">Your profile could not be updated.</string>
+
+    <!-- Catalog -->
+    <string name="catalog_all">All</string>
+    <string name="catalog_empty">No products found.</string>
+    <string name="price_format">%1$.2f SAR</string>
+    <string name="product_available">Available</string>
+    <string name="product_unavailable">Out of stock</string>
+    <string name="cd_product_image">Product image</string>
 </resources>
