@@ -7,6 +7,60 @@
     android:orientation="vertical"
     tools:context=".ui.catalog.CatalogFragment">
 
+    <!-- Search box + filter button -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="4dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilSearch"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/hint_search_products"
+            app:endIconMode="clear_text"
+            app:startIconDrawable="@drawable/ic_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFilters"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_filters"
+            app:icon="@drawable/ic_filter" />
+
+    </LinearLayout>
+
+    <!-- Active price/availability filters. Tap = edit, X = remove. -->
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chipActiveFilters"
+        style="@style/Widget.Material3.Chip.Input"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:checkable="false"
+        android:visibility="gone"
+        app:chipIcon="@drawable/ic_filter"
+        app:closeIconVisible="true"
+        tools:text="15 – 30 SAR · Available only"
+        tools:visibility="visible" />
+
     <!-- Category chips, scrollable sideways. Filled in code (CatalogFragment.showCategoryChips). -->
     <HorizontalScrollView
         android:id="@+id/categoriesScroll"
