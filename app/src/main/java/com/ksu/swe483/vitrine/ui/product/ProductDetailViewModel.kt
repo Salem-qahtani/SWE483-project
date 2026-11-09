@@ -6,15 +6,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.ksu.swe483.vitrine.R
+import com.ksu.swe483.vitrine.data.model.AddFavoriteRequest
 import com.ksu.swe483.vitrine.data.model.Product
+import com.ksu.swe483.vitrine.data.local.TokenManager
 import com.ksu.swe483.vitrine.data.remote.RetrofitClient
 import com.ksu.swe483.vitrine.util.ErrorHandler
 import com.ksu.swe483.vitrine.util.NetworkUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import retrofit2.Response
 
 /**
- * Product details (FR5). Loads ONE product by its id.
+ * Product details (FR5) + the favorite button (FR6).
  * Same pattern as VitrineViewModel (see the comment there).
  */
 class ProductDetailViewModel(application: Application) : AndroidViewModel(application) {
@@ -37,6 +40,14 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
     private val _sessionExpired = MutableLiveData(false)
     val sessionExpired: LiveData<Boolean> = _sessionExpired
 
+    /** true / false once we know; null = unknown yet (the button stays disabled). */
+    private val _isFavorite = MutableLiveData<Boolean?>()
+    val isFavorite: LiveData<Boolean?> = _isFavorite
+
+    /** true while an add/remove favorite request is running (button disabled). */
+    private val _isFavoriteBusy = MutableLiveData(false)
+    val isFavoriteBusy: LiveData<Boolean> = _isFavoriteBusy
+
     /** The product to show. Set once by [start]. */
     private var productId: String? = null
 
@@ -50,7 +61,7 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
         loadProduct()
     }
 
-    /** Used by start(), Retry and pull-to-refresh. */
+    /** Used by start(), Retry and pull-to-refresh. Loads the product, then its favorite state. */
     fun loadProduct() {
         val id = productId ?: return
         if (_isLoading.value == true) return   // a request is already running
@@ -69,9 +80,11 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
                 // and take the first (and only) row. Empty list = product not found.
                 val response = RetrofitClient.api.getProducts(id = "eq.$id")
                 if (response.isSuccessful) {
-                    _product.value = response.body().orEmpty().firstOrNull()
+                    val product = response.body().orEmpty().firstOrNull()
+                    _product.value = product
+                    if (product != null) checkFavorite(id)
                 } else {
-                    if (ErrorHandler.isAuthError(response.code())) _sessionExpired.value = true
+                    handleAuthError(response)
                     showFailure(ErrorHandler.getMessage(context, response))
                 }
             } catch (e: CancellationException) {
@@ -82,6 +95,76 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
                 _isLoading.value = false
             }
         }
+    }
+
+    /**
+     * Is this product in the user's favorites? The API has no "check one" endpoint,
+     * so we get the user's favorites and look for this product's id.
+     * If this fails the product is still shown; the favorite button just stays disabled.
+     */
+    private suspend fun checkFavorite(id: String) {
+        val response = RetrofitClient.api.getFavorites()
+        if (response.isSuccessful) {
+            _isFavorite.value = response.body().orEmpty().any { it.product?.id == id || it.productId == id }
+        } else {
+            handleAuthError(response)
+        }
+    }
+
+    /** The favorite button: adds the product if it isn't a favorite, removes it if it is. */
+    fun toggleFavorite() {
+        val id = productId ?: return
+        val currentlyFavorite = _isFavorite.value ?: return   // unknown yet
+        if (_isFavoriteBusy.value == true) return             // already sending
+
+        val context = getApplication<Application>()
+        if (!NetworkUtils.isOnline(context)) {
+            _message.value = context.getString(R.string.error_offline)
+            return
+        }
+
+        _isFavoriteBusy.value = true
+        viewModelScope.launch {
+            try {
+                if (currentlyFavorite) {
+                    val response = RetrofitClient.api.removeFavorite("eq.$id")
+                    if (response.isSuccessful) {
+                        _isFavorite.value = false
+                        _message.value = context.getString(R.string.favorite_removed)
+                    } else {
+                        showActionFailure(response)
+                    }
+                } else {
+                    val response = RetrofitClient.api.addFavorite(
+                        AddFavoriteRequest(productId = id, customerId = TokenManager.getUserId())
+                    )
+                    // 409 Conflict = it's already in the favorites (e.g. added on another
+                    // phone), which is the result the user wanted anyway.
+                    if (response.isSuccessful || response.code() == 409) {
+                        _isFavorite.value = true
+                        _message.value = context.getString(R.string.favorite_added)
+                    } else {
+                        showActionFailure(response)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = ErrorHandler.getMessage(context, e)
+            } finally {
+                _isFavoriteBusy.value = false
+            }
+        }
+    }
+
+    private fun handleAuthError(response: Response<*>) {
+        if (ErrorHandler.isAuthError(response.code())) _sessionExpired.value = true
+    }
+
+    /** A favorite action failed: the product stays on screen, so a Snackbar is enough. */
+    private fun showActionFailure(response: Response<*>) {
+        handleAuthError(response)
+        _message.value = ErrorHandler.getMessage(getApplication<Application>(), response)
     }
 
     /** Keep showing the product if we have it; otherwise show the full-screen error. */

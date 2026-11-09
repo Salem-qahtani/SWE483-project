@@ -110,4 +110,12 @@
     <string name="product_description_title">Description</string>
     <string name="product_no_description">No description.</string>
     <string name="product_not_found">This product is no longer available.</string>
+
+    <!-- Favorites -->
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_added">Added to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorites_empty">No favorites yet.\nTap \"Add to favorites\" on a product to save it here.</string>
+    <string name="undo">UNDO</string>
 </resources>

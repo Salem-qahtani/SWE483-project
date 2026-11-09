@@ -99,6 +99,17 @@
 
                         </LinearLayout>
 
+                        <!-- Add / remove favorite (FR6). Text and icon are set in code. -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnFavorite"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:enabled="false"
+                            android:text="@string/favorite_add"
+                            app:icon="@drawable/ic_favorite_border" />
+
                         <com.google.android.material.divider.MaterialDivider
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -120,7 +131,7 @@
                             android:textAppearance="?attr/textAppearanceBodyLarge"
                             tools:text="Floral aroma with bright bergamot and peach tasting notes." />
 
-                        <!-- Phase 4: favorite button. Add to cart: agree with teammate C. -->
+                        <!-- TODO: Add to cart button (agree with teammate C). -->
 
                     </LinearLayout>
                 </LinearLayout>
