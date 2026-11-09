@@ -55,6 +55,11 @@
             android:name=".ui.profile.ProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Product details (opened from the Catalog and Favorites tabs) -->
+        <activity
+            android:name=".ui.product.ProductDetailActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
