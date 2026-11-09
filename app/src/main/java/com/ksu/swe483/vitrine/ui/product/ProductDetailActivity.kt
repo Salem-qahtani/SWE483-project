@@ -18,7 +18,7 @@ import com.ksu.swe483.vitrine.util.toast
 
 /**
  * Product details screen (FR5): image, name, category, price, availability, description,
- * plus the Add/Remove favorite button (FR6).
+ * plus the Add/Remove favorite button (FR6) and the Add to cart button (FR7).
  *
  * Open it with an explicit Intent (Lecture 3 / Lecture 6 p.11-13):
  *     val intent = Intent(requireContext(), ProductDetailActivity::class.java)
@@ -55,6 +55,7 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.swipeRefresh.setOnRefreshListener { viewModel.loadProduct() }
         binding.errorView.btnRetry.setOnClickListener { viewModel.loadProduct() }
         binding.btnFavorite.setOnClickListener { viewModel.toggleFavorite() }
+        binding.btnAddToCart.setOnClickListener { viewModel.addToCart() }
         binding.emptyView.tvEmptyMessage.text = getString(R.string.product_not_found)
 
         observeViewModel()
@@ -75,6 +76,7 @@ class ProductDetailActivity : AppCompatActivity() {
         viewModel.error.observe(this) { render() }
         viewModel.isFavorite.observe(this) { render() }
         viewModel.isFavoriteBusy.observe(this) { render() }
+        viewModel.isAddingToCart.observe(this) { render() }
 
         // One-off messages, e.g. a failed pull-to-refresh while the product stays on screen.
         viewModel.message.observe(this) { message ->
@@ -109,6 +111,18 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.emptyView.root.isVisible = !loading && product == null && error == null && loaded
 
         renderFavoriteButton()
+        renderCartButton()
+    }
+
+    /** "Add to cart", or a disabled "Out of stock" button when the product isn't available. */
+    private fun renderCartButton() {
+        val available = viewModel.product.value?.isAvailable == true
+        val adding = viewModel.isAddingToCart.value == true
+
+        binding.btnAddToCart.isEnabled = available && !adding
+        binding.btnAddToCart.text = getString(
+            if (available) R.string.cart_add else R.string.product_unavailable
+        )
     }
 
     /** Filled heart + "Remove" when it's a favorite, outline heart + "Add" when it isn't. */

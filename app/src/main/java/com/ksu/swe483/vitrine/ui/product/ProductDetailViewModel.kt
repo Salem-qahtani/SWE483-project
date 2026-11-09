@@ -6,8 +6,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.ksu.swe483.vitrine.R
+import com.ksu.swe483.vitrine.data.model.AddCartItemRequest
 import com.ksu.swe483.vitrine.data.model.AddFavoriteRequest
 import com.ksu.swe483.vitrine.data.model.Product
+import com.ksu.swe483.vitrine.data.model.UpdateQuantityRequest
 import com.ksu.swe483.vitrine.data.local.TokenManager
 import com.ksu.swe483.vitrine.data.remote.RetrofitClient
 import com.ksu.swe483.vitrine.util.ErrorHandler
@@ -17,7 +19,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 
 /**
- * Product details (FR5) + the favorite button (FR6).
+ * Product details (FR5) + the favorite button (FR6) + the Add to cart button (FR7).
  * Same pattern as VitrineViewModel (see the comment there).
  */
 class ProductDetailViewModel(application: Application) : AndroidViewModel(application) {
@@ -47,6 +49,10 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
     /** true while an add/remove favorite request is running (button disabled). */
     private val _isFavoriteBusy = MutableLiveData(false)
     val isFavoriteBusy: LiveData<Boolean> = _isFavoriteBusy
+
+    /** true while an Add to cart request is running (button disabled). */
+    private val _isAddingToCart = MutableLiveData(false)
+    val isAddingToCart: LiveData<Boolean> = _isAddingToCart
 
     /** The product to show. Set once by [start]. */
     private var productId: String? = null
@@ -153,6 +159,75 @@ class ProductDetailViewModel(application: Application) : AndroidViewModel(applic
                 _message.value = ErrorHandler.getMessage(context, e)
             } finally {
                 _isFavoriteBusy.value = false
+            }
+        }
+    }
+
+    /**
+     * Add to cart (FR7). Adding is done in two steps:
+     *   1. get the user's cart (the RPC creates an empty one the first time)
+     *   2. if this product is already in it -> quantity + 1 (PATCH the cart row),
+     *      otherwise -> add a new row with quantity 1
+     * Step 2 checks first so the same product never appears twice in the cart.
+     * Changing quantities, removing items and submitting the order are on the Cart tab (teammate C).
+     */
+    fun addToCart() {
+        val id = productId ?: return
+        val product = _product.value ?: return
+        if (!product.isAvailable) return                  // button is disabled anyway
+        if (_isAddingToCart.value == true) return         // already sending
+
+        val context = getApplication<Application>()
+        if (!NetworkUtils.isOnline(context)) {
+            _message.value = context.getString(R.string.error_offline)
+            return
+        }
+
+        _isAddingToCart.value = true
+        viewModelScope.launch {
+            try {
+                // Step 1: the cart
+                val cartResponse = RetrofitClient.api.getOrCreateCart()
+                if (!cartResponse.isSuccessful) {
+                    showActionFailure(cartResponse)
+                    return@launch   // the finally block still runs
+                }
+                val cart = cartResponse.body()
+                if (cart == null || cart.cartId.isBlank()) {
+                    _message.value = context.getString(R.string.error_bad_response)
+                    return@launch
+                }
+
+                // Step 2: already in the cart? (use itemId, the cart row id, for the PATCH)
+                val existingItem = cart.lineItems.firstOrNull { it.productId == id }
+                val response = if (existingItem != null) {
+                    RetrofitClient.api.updateCartItemQuantity(
+                        "eq.${existingItem.itemId}",
+                        UpdateQuantityRequest(existingItem.quantity + 1)
+                    )
+                } else {
+                    RetrofitClient.api.addCartItem(
+                        AddCartItemRequest(cartId = cart.cartId, productId = id, quantity = 1)
+                    )
+                }
+
+                if (response.isSuccessful) {
+                    val newQuantity = (existingItem?.quantity ?: 0) + 1
+                    _message.value = if (newQuantity == 1) {
+                        context.getString(R.string.cart_added)
+                    } else {
+                        context.getString(R.string.cart_added_more, newQuantity)
+                    }
+                } else {
+                    // e.g. PRODUCT_UNAVAILABLE (sold out meanwhile): ErrorHandler has the message
+                    showActionFailure(response)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = ErrorHandler.getMessage(context, e)
+            } finally {
+                _isAddingToCart.value = false
             }
         }
     }
