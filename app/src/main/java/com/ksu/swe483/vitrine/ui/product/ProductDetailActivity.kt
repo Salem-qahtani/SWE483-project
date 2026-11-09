@@ -17,7 +17,8 @@ import com.ksu.swe483.vitrine.util.loadImage
 import com.ksu.swe483.vitrine.util.toast
 
 /**
- * Product details screen (FR5): image, name, category, price, availability, description.
+ * Product details screen (FR5): image, name, category, price, availability, description,
+ * plus the Add/Remove favorite button (FR6).
  *
  * Open it with an explicit Intent (Lecture 3 / Lecture 6 p.11-13):
  *     val intent = Intent(requireContext(), ProductDetailActivity::class.java)
@@ -53,6 +54,7 @@ class ProductDetailActivity : AppCompatActivity() {
 
         binding.swipeRefresh.setOnRefreshListener { viewModel.loadProduct() }
         binding.errorView.btnRetry.setOnClickListener { viewModel.loadProduct() }
+        binding.btnFavorite.setOnClickListener { viewModel.toggleFavorite() }
         binding.emptyView.tvEmptyMessage.text = getString(R.string.product_not_found)
 
         observeViewModel()
@@ -71,6 +73,8 @@ class ProductDetailActivity : AppCompatActivity() {
         }
         viewModel.isLoading.observe(this) { render() }
         viewModel.error.observe(this) { render() }
+        viewModel.isFavorite.observe(this) { render() }
+        viewModel.isFavoriteBusy.observe(this) { render() }
 
         // One-off messages, e.g. a failed pull-to-refresh while the product stays on screen.
         viewModel.message.observe(this) { message ->
@@ -103,6 +107,23 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.errorView.tvErrorMessage.text = error
         // The API returned [] for this id: the product was deleted or never existed.
         binding.emptyView.root.isVisible = !loading && product == null && error == null && loaded
+
+        renderFavoriteButton()
+    }
+
+    /** Filled heart + "Remove" when it's a favorite, outline heart + "Add" when it isn't. */
+    private fun renderFavoriteButton() {
+        val isFavorite = viewModel.isFavorite.value
+        val busy = viewModel.isFavoriteBusy.value == true
+
+        // Disabled while we don't know the state yet, and while a request is running.
+        binding.btnFavorite.isEnabled = isFavorite != null && !busy
+        binding.btnFavorite.text = getString(
+            if (isFavorite == true) R.string.favorite_remove else R.string.favorite_add
+        )
+        binding.btnFavorite.setIconResource(
+            if (isFavorite == true) R.drawable.ic_favorite else R.drawable.ic_favorite_border
+        )
     }
 
     private fun showProduct(product: Product) {
