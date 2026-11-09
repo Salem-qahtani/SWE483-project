@@ -118,4 +118,9 @@
     <string name="favorite_removed">Removed from favorites</string>
     <string name="favorites_empty">No favorites yet.\nTap \"Add to favorites\" on a product to save it here.</string>
     <string name="undo">UNDO</string>
+
+    <!-- Add to cart (product details) -->
+    <string name="cart_add">Add to cart</string>
+    <string name="cart_added">Added to cart</string>
+    <string name="cart_added_more">Added to cart (%1$d in your cart)</string>
 </resources>

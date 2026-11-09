@@ -99,13 +99,23 @@
 
                         </LinearLayout>
 
+                        <!-- Add to cart (FR7). Disabled + "Out of stock" when unavailable (set in code). -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddToCart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:enabled="false"
+                            android:text="@string/cart_add"
+                            app:icon="@drawable/ic_cart" />
+
                         <!-- Add / remove favorite (FR6). Text and icon are set in code. -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnFavorite"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="8dp"
                             android:enabled="false"
                             android:text="@string/favorite_add"
                             app:icon="@drawable/ic_favorite_border" />
@@ -131,7 +141,6 @@
                             android:textAppearance="?attr/textAppearanceBodyLarge"
                             tools:text="Floral aroma with bright bergamot and peach tasting notes." />
 
-                        <!-- TODO: Add to cart button (agree with teammate C). -->
 
                     </LinearLayout>
                 </LinearLayout>
