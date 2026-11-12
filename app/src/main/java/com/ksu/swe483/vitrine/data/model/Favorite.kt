@@ -13,5 +13,9 @@ data class Favorite(
 )
 
 data class AddFavoriteRequest(
-    @SerializedName("product_id") val productId: String
+    @SerializedName("product_id") val productId: String,
+    // The logged-in user's id (TokenManager.getUserId()). The server's Row Level Security
+    // only accepts a new favorite when customer_id is the user's own id; without it the
+    // insert is refused with 403. Gson leaves it out of the JSON when it's null.
+    @SerializedName("customer_id") val customerId: String? = null
 )

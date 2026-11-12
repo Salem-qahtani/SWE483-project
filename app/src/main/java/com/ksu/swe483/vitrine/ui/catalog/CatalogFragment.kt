@@ -1,5 +1,6 @@
 package com.ksu.swe483.vitrine.ui.catalog
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -21,8 +22,8 @@ import com.ksu.swe483.vitrine.data.model.Category
 import com.ksu.swe483.vitrine.databinding.DialogFiltersBinding
 import com.ksu.swe483.vitrine.databinding.FragmentCatalogBinding
 import com.ksu.swe483.vitrine.databinding.ItemCategoryChipBinding
+import com.ksu.swe483.vitrine.ui.product.ProductDetailActivity
 import com.ksu.swe483.vitrine.util.ErrorHandler
-import com.ksu.swe483.vitrine.util.toast
 
 /**
  * Second bottom-nav tab:
@@ -64,9 +65,11 @@ class CatalogFragment : Fragment() {
     }
 
     private fun setupProductList() {
+        // List -> detail (Lecture 6 p.11-13): explicit Intent with the product id as an extra.
         productAdapter = ProductAdapter { product ->
-            // TODO (Phase 3): open ProductDetailActivity with EXTRA_PRODUCT_ID = product.id
-            requireContext().toast(getString(R.string.coming_soon))
+            val intent = Intent(requireContext(), ProductDetailActivity::class.java)
+            intent.putExtra(ProductDetailActivity.EXTRA_PRODUCT_ID, product.id)
+            startActivity(intent)
         }
         // 2 columns in portrait, 3 in landscape (res/values-land/integers.xml)
         val spanCount = resources.getInteger(R.integer.catalog_span_count)

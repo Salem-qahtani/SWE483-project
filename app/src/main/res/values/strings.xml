@@ -104,4 +104,23 @@
     <string name="filter_price_up_to">Up to %1$s SAR</string>
     <string name="error_invalid_price">Enter a valid price</string>
     <string name="error_price_range">Max must be greater than or equal to min</string>
+
+    <!-- Product details -->
+    <string name="product_details_title">Product details</string>
+    <string name="product_description_title">Description</string>
+    <string name="product_no_description">No description.</string>
+    <string name="product_not_found">This product is no longer available.</string>
+
+    <!-- Favorites -->
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_added">Added to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorites_empty">No favorites yet.\nTap \"Add to favorites\" on a product to save it here.</string>
+    <string name="undo">UNDO</string>
+
+    <!-- Add to cart (product details) -->
+    <string name="cart_add">Add to cart</string>
+    <string name="cart_added">Added to cart</string>
+    <string name="cart_added_more">Added to cart (%1$d in your cart)</string>
 </resources>
