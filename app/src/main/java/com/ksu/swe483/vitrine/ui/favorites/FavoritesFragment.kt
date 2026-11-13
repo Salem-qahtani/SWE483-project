@@ -57,7 +57,10 @@ class FavoritesFragment : Fragment() {
         binding.rvFavorites.layoutManager = LinearLayoutManager(requireContext())
         binding.rvFavorites.adapter = favoriteAdapter
 
-        binding.swipeRefresh.setOnRefreshListener { viewModel.loadFavorites() }
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadFavorites()
+            render()   // stops the spinner if the refresh was skipped (a remove/undo is running)
+        }
         binding.errorView.btnRetry.setOnClickListener { viewModel.loadFavorites() }
         binding.emptyView.ivEmptyIcon.setImageResource(R.drawable.ic_favorite)
         binding.emptyView.tvEmptyMessage.text = getString(R.string.favorites_empty)

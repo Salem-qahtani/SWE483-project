@@ -125,14 +125,20 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
     /** One request with ALL current filters combined (null ones are left out of the URL). */
     private suspend fun fetchProducts() {
-        val f = currentFilters
+        // Remember which filters this request is for.
+        val requestedFilters = currentFilters
         val response = RetrofitClient.api.getProducts(
-            name = f.nameParam,
-            categoryId = f.categoryParam,
-            minPrice = f.minPriceParam,
-            maxPrice = f.maxPriceParam,
-            isAvailable = f.availableParam
+            name = requestedFilters.nameParam,
+            categoryId = requestedFilters.categoryParam,
+            minPrice = requestedFilters.minPriceParam,
+            maxPrice = requestedFilters.maxPriceParam,
+            isAvailable = requestedFilters.availableParam
         )
+        // The user changed the chip/search/filters while we were waiting. This answer is
+        // for the OLD filters, so throw it away (success or failure). reloadWhenDone is
+        // already set, so the finally block in startRequest() loads the new filters.
+        if (requestedFilters != currentFilters) return
+
         if (response.isSuccessful) {
             // An empty list [] is a success: the screen shows the empty state.
             _products.value = response.body().orEmpty()

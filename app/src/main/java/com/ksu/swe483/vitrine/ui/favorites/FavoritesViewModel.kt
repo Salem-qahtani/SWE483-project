@@ -47,7 +47,12 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     private val _removedFavorite = MutableLiveData<Favorite?>()
     val removedFavorite: LiveData<Favorite?> = _removedFavorite
 
-    /** true while a remove/undo request is running, so taps can't send two at once. */
+    /**
+     * true while a remove/undo request is running, so taps can't send two at once.
+     * A refresh (isLoading) and a remove/undo (isUpdating) never run at the same time:
+     * otherwise a refresh that started before a remove could finish after it and put
+     * the removed row back on screen.
+     */
     private var isUpdating = false
 
     init {
@@ -58,6 +63,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     /** Used at start, by pull-to-refresh, Retry, and when coming back from the details screen. */
     fun loadFavorites() {
         if (_isLoading.value == true) return   // a request is already running
+        if (isUpdating) return                 // a remove/undo is running: it updates the list itself
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
@@ -95,6 +101,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     fun removeFavorite(favorite: Favorite) {
         val productId = favorite.product?.id ?: return
         if (isUpdating) return
+        if (_isLoading.value == true) return   // wait for the refresh to finish first
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
@@ -127,6 +134,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     fun undoRemove(favorite: Favorite) {
         val productId = favorite.product?.id ?: return
         if (isUpdating) return
+        if (_isLoading.value == true) return   // wait for the refresh to finish first
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
