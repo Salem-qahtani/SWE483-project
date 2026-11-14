@@ -47,8 +47,18 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     private val _removedFavorite = MutableLiveData<Favorite?>()
     val removedFavorite: LiveData<Favorite?> = _removedFavorite
 
-    /** true while a remove/undo request is running, so taps can't send two at once. */
+    /**
+     * true while a remove/undo request is running, so taps can't send two at once.
+     * A refresh is skipped while a remove/undo runs: the remove/undo updates the list itself.
+     */
     private var isUpdating = false
+
+    /**
+     * Goes up by one at every remove/undo. A refresh that started before a remove/undo
+     * throws its answer away, otherwise it could put the removed row back on screen.
+     * (Remove/undo are NOT blocked by a refresh: a lost UNDO tap would lose the favorite.)
+     */
+    private var updateCount = 0
 
     init {
         // Load once when the ViewModel is created. It survives rotation, so no reload then.
@@ -58,6 +68,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     /** Used at start, by pull-to-refresh, Retry, and when coming back from the details screen. */
     fun loadFavorites() {
         if (_isLoading.value == true) return   // a request is already running
+        if (isUpdating) return                 // a remove/undo is running: it updates the list itself
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
@@ -81,7 +92,11 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private suspend fun fetchFavorites() {
+        val updatesBefore = updateCount
         val response = RetrofitClient.api.getFavorites()
+        // A remove/undo happened while we were waiting: this list is older than the screen.
+        if (updateCount != updatesBefore) return
+
         if (response.isSuccessful) {
             // Skip rows without an embedded product (e.g. the product was deleted).
             _favorites.value = response.body().orEmpty().filter { it.product != null }
@@ -103,6 +118,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         isUpdating = true
+        updateCount++
         viewModelScope.launch {
             try {
                 // The API removes favorites by product id: favorites?product_id=eq.<id>
@@ -135,6 +151,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         isUpdating = true
+        updateCount++
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.addFavorite(
