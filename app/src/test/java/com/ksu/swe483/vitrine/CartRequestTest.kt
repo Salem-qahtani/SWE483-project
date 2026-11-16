@@ -3,6 +3,7 @@ package com.ksu.swe483.vitrine
 import com.google.gson.Gson
 import com.ksu.swe483.vitrine.data.model.AddCartItemRequest
 import com.ksu.swe483.vitrine.data.model.CartItem
+import com.ksu.swe483.vitrine.data.model.Order
 import com.ksu.swe483.vitrine.data.model.UpdateQuantityRequest
 import com.ksu.swe483.vitrine.data.remote.ApiService
 import kotlinx.coroutines.runBlocking
@@ -11,6 +12,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -87,6 +89,50 @@ class CartRequestTest {
         assertEquals(setOf("cart_id"), r.requestUrl!!.queryParameterNames)
         assertEquals("eq.cart-1", r.requestUrl!!.queryParameter("cart_id"))
     }
+
+    // ------------------------------ Submit order (FR8) ------------------------------
+
+    /** Same call as CartViewModel.submitOrder(): POST {} to the RPC, then read the order. */
+    @Test fun submit_order_posts_empty_object_and_reads_order() = runBlocking<Unit> {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"order_id":"771e8400-e29b-41d4","status":"Pending","total_amount":58.5,
+                    "items":[{"order_item_id":"i1","product_id":"p1","product_name":"Latte",
+                              "unit_price":22.0,"quantity":2,"subtotal":44.0}]}"""
+            )
+        )
+        val order = api.submitOrder().body()!!
+
+        val r = server.takeRequest()
+        assertEquals("POST", r.method)
+        assertEquals("/rest/v1/rpc/submit_order", r.path)
+        assertEquals("{}", r.body.readUtf8())
+        assertEquals("771E8400", order.displayNumber)
+        assertEquals("Pending", order.status)
+        assertEquals(58.5, order.totalAmount, 0.001)
+        assertEquals(1, order.lineItems.size)
+    }
+
+    /** A rejected order (e.g. empty cart) is a failed response, never a placed order. */
+    @Test fun submit_order_cart_empty_is_not_successful() = runBlocking<Unit> {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"code":"P0001","message":"CART_EMPTY"}"""))
+        val response = api.submitOrder()
+
+        assertFalse(response.isSuccessful)
+        assertTrue(response.errorBody()!!.string().contains("CART_EMPTY"))
+    }
+
+    @Test fun display_number_is_short_and_uppercase() {
+        assertEquals("ABCDEF12", Order(rawOrderId = "abcdef12-3456-7890").displayNumber)
+        assertEquals("AB12", Order(id = "ab12").displayNumber)   // GET orders shape, short id
+    }
+
+    @Test fun display_number_is_null_without_id() {
+        assertNull(Order().displayNumber)
+        assertNull(Order(rawOrderId = "  ").displayNumber)
+    }
+
+    // ------------------------------ Cart parsing ------------------------------
 
     /** An out-of-stock item still parses, so the screen can show it with "Out of stock". */
     @Test fun cart_with_unavailable_item_parses() = runBlocking<Unit> {

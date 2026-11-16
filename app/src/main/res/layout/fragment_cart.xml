@@ -2,7 +2,8 @@
 <!--
     Cart tab (CartFragment).
     Top: the list of cart items (with the shared loading / error / empty states on top of it).
-    Bottom: the summary bar with the item count and the total. It is hidden when the cart is empty.
+    Bottom: the summary bar with the item count, the total and the Place order button (FR8).
+    The summary bar is hidden when the cart is empty.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,7 +12,7 @@
     android:orientation="vertical"
     tools:context=".ui.cart.CartFragment">
 
-    <!-- Thin bar shown while a quantity change / remove / clear request is running -->
+    <!-- Thin bar shown while a quantity change / remove / clear / place order request is running -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressUpdate"
         android:layout_width="match_parent"
@@ -66,7 +67,7 @@
 
     </FrameLayout>
 
-    <!-- Summary bar: number of items + total price -->
+    <!-- Summary bar: number of items + total price, then the Place order button -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardSummary"
         style="?attr/materialCardViewElevatedStyle"
@@ -76,43 +77,58 @@
         tools:visibility="visible">
 
         <LinearLayout
-            android:id="@+id/layoutSummary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:padding="16dp">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/layoutSummary"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvTotalLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cart_total_label"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/tvTotalItems"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        tools:text="3 items" />
+
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tvTotalLabel"
+                    android:id="@+id/tvTotalPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/cart_total_label"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                <TextView
-                    android:id="@+id/tvTotalItems"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    tools:text="3 items" />
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="58.50 SAR" />
 
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvTotalPrice"
-                android:layout_width="wrap_content"
+            <!-- Disabled while a request runs; shows "Placing order…" while the order is sent -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPlaceOrder"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorPrimary"
-                tools:text="58.50 SAR" />
+                android:layout_marginTop="12dp"
+                android:text="@string/order_place" />
 
         </LinearLayout>
 

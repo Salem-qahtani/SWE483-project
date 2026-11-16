@@ -142,4 +142,15 @@
     <string name="cd_cart_increase">Increase quantity</string>
     <string name="cd_cart_decrease">Decrease quantity</string>
     <string name="cd_cart_remove">Remove from cart</string>
+
+    <!-- Submit order (Cart tab) -->
+    <string name="order_place">Place order</string>
+    <string name="order_placing">Placing order…</string>
+    <string name="order_confirm_title">Place this order?</string>
+    <string name="order_confirm_message">%1$s for a total of %2$s.</string>
+    <string name="order_confirm">Place order</string>
+    <string name="order_remove_unavailable">Remove the out-of-stock items before placing your order.</string>
+    <string name="order_placed_title">Order placed</string>
+    <string name="order_placed_message">Your order #%1$s was placed.\nTotal: %2$s\nStatus: Pending\n\nYou can follow it in My Orders.</string>
+    <string name="order_placed_message_no_number">Your order was placed.\nTotal: %1$s\nStatus: Pending\n\nYou can follow it in My Orders.</string>
 </resources>

@@ -9,6 +9,7 @@ import com.ksu.swe483.vitrine.R
 import com.ksu.swe483.vitrine.data.model.AddCartItemRequest
 import com.ksu.swe483.vitrine.data.model.Cart
 import com.ksu.swe483.vitrine.data.model.CartItem
+import com.ksu.swe483.vitrine.data.model.Order
 import com.ksu.swe483.vitrine.data.model.UpdateQuantityRequest
 import com.ksu.swe483.vitrine.data.remote.RetrofitClient
 import com.ksu.swe483.vitrine.util.ErrorHandler
@@ -19,6 +20,7 @@ import retrofit2.Response
 
 /**
  * Cart tab (FR7): show the cart, change quantities, remove items (with UNDO), clear the cart.
+ * Submit order (FR8): turn the cart into an order ([submitOrder]).
  * Same pattern as VitrineViewModel / FavoritesViewModel (see the comments there).
  *
  * The cart comes from the RPC get_or_create_cart, which also returns the totals.
@@ -57,6 +59,17 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
     private val _removedItem = MutableLiveData<CartItem?>()
     val removedItem: LiveData<CartItem?> = _removedItem
 
+    /** true while the order is being sent (FR8). The button shows "Placing order…". */
+    private val _isSubmitting = MutableLiveData(false)
+    val isSubmitting: LiveData<Boolean> = _isSubmitting
+
+    /**
+     * One-off event: the order was placed. The screen shows the confirmation dialog and then
+     * calls [onOrderShown]. (Nullable + reset, so rotation doesn't show it again.)
+     */
+    private val _placedOrder = MutableLiveData<Order?>()
+    val placedOrder: LiveData<Order?> = _placedOrder
+
     /**
      * Goes up by one at every change. A refresh that started before a change throws its
      * answer away, otherwise it could put old quantities (or a removed row) back on screen.
@@ -72,6 +85,7 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
     fun loadCart() {
         if (_isLoading.value == true) return    // a request is already running
         if (_isUpdating.value == true) return   // a change is running: it reloads the cart itself
+        if (_isSubmitting.value == true) return // placing the order: it reloads the cart itself
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
@@ -177,6 +191,7 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun runCartChange(request: suspend () -> Response<Unit>, onSuccess: () -> Unit = {}) {
         if (_isUpdating.value == true) return   // one change at a time (no double taps)
+        if (_isSubmitting.value == true) return // the cart is being turned into an order
 
         val context = getApplication<Application>()
         if (!NetworkUtils.isOnline(context)) {
@@ -205,6 +220,65 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
                 _isUpdating.value = false
             }
         }
+    }
+
+    /**
+     * "Place order" (FR8), after the user confirmed the dialog.
+     * The RPC submit_order turns the whole cart into an order with status "Pending" and
+     * empties the cart. It fails with CART_EMPTY or PRODUCT_UNAVAILABLE, which
+     * ErrorHandler turns into messages.
+     */
+    fun submitOrder() {
+        if (_isSubmitting.value == true) return   // already sending (no double orders)
+        if (_isUpdating.value == true) return     // wait for the quantity change to finish
+        val cart = _cart.value ?: return
+        if (cart.lineItems.isEmpty()) return      // the button is hidden anyway
+
+        val context = getApplication<Application>()
+        // Checked here too so the user gets a clear message without a request.
+        // The server checks again (PRODUCT_UNAVAILABLE) in case stock changed meanwhile.
+        if (cart.lineItems.any { !it.isAvailable }) {
+            _message.value = context.getString(R.string.order_remove_unavailable)
+            return
+        }
+        if (!NetworkUtils.isOnline(context)) {
+            _message.value = context.getString(R.string.error_offline)
+            return
+        }
+
+        _isSubmitting.value = true
+        updateCount++   // a refresh running now is out of date: the server is about to empty the cart
+        viewModelScope.launch {
+            try {
+                val response = RetrofitClient.api.submitOrder()
+                if (response.isSuccessful) {
+                    // If the server's answer has no total, show the total the user just confirmed.
+                    val order = response.body() ?: Order()
+                    val placed = if (order.totalAmount > 0) order else order.copy(totalAmount = cart.totalPrice)
+                    fetchCart()                 // the cart is now empty on the server
+                    _placedOrder.value = placed // -> confirmation dialog
+                } else if (ErrorHandler.isAuthError(response.code())) {
+                    _sessionExpired.value = true
+                    _message.value = ErrorHandler.getMessage(context, response)
+                } else {
+                    // Read the error first (the error body can only be read once), then reload the
+                    // cart so e.g. a product that just went out of stock shows "Out of stock".
+                    val errorText = ErrorHandler.getMessage(context, response)
+                    fetchCart()
+                    _message.value = errorText
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = ErrorHandler.getMessage(context, e)
+            } finally {
+                _isSubmitting.value = false
+            }
+        }
+    }
+
+    fun onOrderShown() {
+        _placedOrder.value = null
     }
 
     /** Keep showing the old cart if we have one; otherwise show the full-screen error. */

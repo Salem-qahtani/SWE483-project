@@ -31,6 +31,13 @@ data class Order(
     /** The order's lines, whichever key the server used. */
     val lineItems: List<OrderItem>
         get() = items ?: orderItems ?: emptyList()
+
+    /**
+     * A short order number to show the customer, e.g. "771E8400" for a long UUID id.
+     * null when the server sent no id.
+     */
+    val displayNumber: String?
+        get() = orderId?.takeIf { it.isNotBlank() }?.take(8)?.uppercase()
 }
 
 /** Same two-shape problem: submit_order uses "order_item_id", GET orders uses "id". */

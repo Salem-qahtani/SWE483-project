@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.ksu.swe483.vitrine.R
+import com.ksu.swe483.vitrine.data.model.Order
 import com.ksu.swe483.vitrine.databinding.FragmentCartBinding
 import com.ksu.swe483.vitrine.ui.product.ProductDetailActivity
 import com.ksu.swe483.vitrine.util.ErrorHandler
@@ -27,6 +28,7 @@ import com.ksu.swe483.vitrine.util.ErrorHandler
  *   - "+" / "-" change the quantity, the trash icon removes an item (with UNDO)
  *   - "Clear cart" in the toolbar empties the cart after a confirmation dialog
  *   - tap a row to open the product details
+ *   - "Place order" turns the cart into an order after a confirmation dialog (FR8)
  * Same structure as VitrineFragment: observers -> render().
  */
 class CartFragment : Fragment() {
@@ -75,6 +77,7 @@ class CartFragment : Fragment() {
             render()   // stops the spinner if the refresh was skipped (a change is running)
         }
         binding.errorView.btnRetry.setOnClickListener { viewModel.loadCart() }
+        binding.btnPlaceOrder.setOnClickListener { confirmPlaceOrder() }
         binding.emptyView.ivEmptyIcon.setImageResource(R.drawable.ic_cart)
         binding.emptyView.tvEmptyMessage.text = getString(R.string.cart_empty)
 
@@ -124,6 +127,41 @@ class CartFragment : Fragment() {
             .show()
     }
 
+    /** Placing an order can't be undone, so show what will be ordered and ask first (FR8). */
+    private fun confirmPlaceOrder() {
+        val cart = viewModel.cart.value ?: return
+        val count = cart.lineItems.sumOf { it.quantity }
+        val itemsText = resources.getQuantityString(R.plurals.cart_items_count, count, count)
+        val totalText = getString(R.string.price_format, cart.totalPrice)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.order_confirm_title)
+            .setMessage(getString(R.string.order_confirm_message, itemsText, totalText))
+            .setPositiveButton(R.string.order_confirm) { dialog, _ ->
+                dialog.dismiss()
+                viewModel.submitOrder()
+            }
+            .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
+    /** "Order placed" confirmation with the order number, the total and the status. */
+    private fun showOrderPlaced(order: Order) {
+        val totalText = getString(R.string.price_format, order.totalAmount)
+        val number = order.displayNumber
+        val text = if (number != null) {
+            getString(R.string.order_placed_message, number, totalText)
+        } else {
+            getString(R.string.order_placed_message_no_number, totalText)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.order_placed_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
     private fun observeViewModel() {
         viewModel.cart.observe(viewLifecycleOwner) { cart ->
             cartAdapter.submitList(cart?.lineItems.orEmpty())
@@ -132,7 +170,16 @@ class CartFragment : Fragment() {
         }
         viewModel.isLoading.observe(viewLifecycleOwner) { render() }
         viewModel.isUpdating.observe(viewLifecycleOwner) { render() }
+        viewModel.isSubmitting.observe(viewLifecycleOwner) { render() }
         viewModel.error.observe(viewLifecycleOwner) { render() }
+
+        // The order went through (one-off event, reset so rotation doesn't show it twice).
+        viewModel.placedOrder.observe(viewLifecycleOwner) { order ->
+            if (order != null) {
+                showOrderPlaced(order)
+                viewModel.onOrderShown()
+            }
+        }
 
         viewModel.message.observe(viewLifecycleOwner) { message ->
             if (message != null) {
@@ -167,6 +214,7 @@ class CartFragment : Fragment() {
     private fun render() {
         val loading = viewModel.isLoading.value == true
         val updating = viewModel.isUpdating.value == true
+        val submitting = viewModel.isSubmitting.value == true
         val error = viewModel.error.value
         val cart = viewModel.cart.value
         val items = cart?.lineItems.orEmpty()
@@ -180,8 +228,12 @@ class CartFragment : Fragment() {
         // Loaded, but there is nothing in the cart.
         binding.emptyView.root.isVisible = cart != null && items.isEmpty()
 
-        // A quantity change / remove / clear is running.
-        binding.progressUpdate.isVisible = updating
+        // A quantity change / remove / clear / place order is running.
+        binding.progressUpdate.isVisible = updating || submitting
+
+        // Place order: disabled while any request runs, so the order can't be sent twice.
+        binding.btnPlaceOrder.isEnabled = !updating && !submitting && !loading
+        binding.btnPlaceOrder.text = getString(if (submitting) R.string.order_placing else R.string.order_place)
 
         // Summary bar: only when there are items.
         binding.cardSummary.isVisible = items.isNotEmpty()
