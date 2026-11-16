@@ -14,7 +14,6 @@
 
     <!-- Shared states -->
     <string name="retry">Retry</string>
-    <string name="coming_soon">Coming soon</string>
     <string name="cd_loading">Loading</string>
     <string name="cd_error_icon">Error</string>
     <string name="cd_empty_icon">Nothing here</string>
@@ -153,4 +152,29 @@
     <string name="order_placed_title">Order placed</string>
     <string name="order_placed_message">Your order #%1$s was placed.\nTotal: %2$s\nStatus: Pending\n\nYou can follow it in My Orders.</string>
     <string name="order_placed_message_no_number">Your order was placed.\nTotal: %1$s\nStatus: Pending\n\nYou can follow it in My Orders.</string>
+
+    <!-- My Orders (FR9) -->
+    <string name="orders_title">My Orders</string>
+    <string name="orders_empty">You haven\'t placed any orders yet.</string>
+    <string name="order_number">Order #%1$s</string>
+    <string name="order_number_unknown">Order</string>
+    <string name="order_summary">%1$s · %2$s</string>
+    <string name="order_details_title">Order details</string>
+    <string name="order_not_found">This order could not be found.</string>
+    <string name="order_placed_on">Placed on %1$s</string>
+    <string name="order_progress_title">Order status</string>
+    <string name="order_items_title">Items</string>
+    <string name="order_line_detail">%1$d × %2$s</string>
+    <string name="order_line_unnamed">Product</string>
+    <string name="order_status_pending">Pending</string>
+    <string name="order_status_accepted">Accepted</string>
+    <string name="order_status_ready">Ready</string>
+    <string name="order_status_completed">Completed</string>
+    <string name="order_status_unknown">Unknown</string>
+    <string name="order_step_pending">Your order was received and is waiting for the vitrine.</string>
+    <string name="order_step_accepted">The vitrine accepted your order and is preparing it.</string>
+    <string name="order_step_ready">Your order is ready.</string>
+    <string name="order_step_completed">Your order is complete. Thank you!</string>
+    <string name="order_status_hint">Pull down to check for status updates.</string>
+    <string name="order_track">Track order</string>
 </resources>

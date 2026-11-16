@@ -20,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.ksu.swe483.vitrine.R
 import com.ksu.swe483.vitrine.data.model.Order
 import com.ksu.swe483.vitrine.databinding.FragmentCartBinding
+import com.ksu.swe483.vitrine.ui.orders.OrderDetailActivity
 import com.ksu.swe483.vitrine.ui.product.ProductDetailActivity
 import com.ksu.swe483.vitrine.util.ErrorHandler
 
@@ -155,11 +156,22 @@ class CartFragment : Fragment() {
             getString(R.string.order_placed_message_no_number, totalText)
         }
 
-        AlertDialog.Builder(requireContext())
+        val builder = AlertDialog.Builder(requireContext())
             .setTitle(R.string.order_placed_title)
             .setMessage(text)
             .setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
-            .show()
+
+        // "Track order" opens the new order's details and status (FR9).
+        val orderId = order.orderId
+        if (orderId != null) {
+            builder.setNeutralButton(R.string.order_track) { dialog, _ ->
+                dialog.dismiss()
+                val intent = Intent(requireContext(), OrderDetailActivity::class.java)
+                intent.putExtra(OrderDetailActivity.EXTRA_ORDER_ID, orderId)
+                startActivity(intent)
+            }
+        }
+        builder.show()
     }
 
     private fun observeViewModel() {

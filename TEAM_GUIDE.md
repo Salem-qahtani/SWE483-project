@@ -14,10 +14,10 @@ Read this before writing any code. It explains how the project is structured, wh
 |---|---|---|
 | Shared foundation (networking, models, session, errors, shared layouts, main shell) | A | Done |
 | Login, Register, Logout, Vitrine tab, Profile | A | Done |
-| Catalog tab: categories, products, search/filters, product details (FR3, FR4, FR5) | B | `ui/catalog/CatalogFragment.kt` placeholder |
-| Favorites tab (FR6) | B | `ui/favorites/FavoritesFragment.kt` placeholder |
-| Cart tab + submit order (FR7, FR8) | C | `ui/cart/CartFragment.kt` placeholder |
-| Order history + status tracking (FR9) | C | empty `ui/orders/` package; menu entry in `MainActivity` |
+| Catalog tab: categories, products, search/filters, product details (FR3, FR4, FR5) | B | Done |
+| Favorites tab (FR6) | B | Done |
+| Cart tab + submit order (FR7, FR8) | C | Done |
+| Order history + status tracking (FR9) | C | Done |
 
 Suggested order: Catalog → Product details → Favorites → Cart → Submit order → Orders.
 

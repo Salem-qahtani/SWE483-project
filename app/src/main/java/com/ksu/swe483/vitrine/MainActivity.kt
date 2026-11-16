@@ -14,10 +14,10 @@ import com.ksu.swe483.vitrine.ui.auth.LoginActivity
 import com.ksu.swe483.vitrine.ui.cart.CartFragment
 import com.ksu.swe483.vitrine.ui.catalog.CatalogFragment
 import com.ksu.swe483.vitrine.ui.favorites.FavoritesFragment
+import com.ksu.swe483.vitrine.ui.orders.OrdersActivity
 import com.ksu.swe483.vitrine.ui.profile.ProfileActivity
 import com.ksu.swe483.vitrine.ui.vitrine.VitrineFragment
 import com.ksu.swe483.vitrine.util.applySystemBarsPadding
-import com.ksu.swe483.vitrine.util.toast
 
 /**
  * The logged-in shell: toolbar + one Fragment per bottom-nav tab + overflow menu.
@@ -94,8 +94,8 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_orders -> {
-                // TODO: teammate C — start the orders screen here
-                toast(getString(R.string.coming_soon))
+                // Order history + status tracking (FR9)
+                startActivity(Intent(this, OrdersActivity::class.java))
                 true
             }
             R.id.action_logout -> {
