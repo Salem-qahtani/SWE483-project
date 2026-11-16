@@ -123,4 +123,23 @@
     <string name="cart_add">Add to cart</string>
     <string name="cart_added">Added to cart</string>
     <string name="cart_added_more">Added to cart (%1$d in your cart)</string>
+
+    <!-- Cart tab -->
+    <string name="cart_empty">Your cart is empty.\nBrowse the catalog and tap \"Add to cart\".</string>
+    <string name="cart_total_label">Total</string>
+    <plurals name="cart_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="cart_unit_price">%1$.2f SAR each</string>
+    <string name="cart_quantity">%1$d</string>
+    <string name="cart_item_removed">Removed from cart</string>
+    <string name="cart_clear">Clear cart</string>
+    <string name="cart_clear_title">Clear cart?</string>
+    <string name="cart_clear_message">All items will be removed from your cart.</string>
+    <string name="cart_clear_confirm">Clear</string>
+    <string name="cart_cleared">Cart cleared</string>
+    <string name="cd_cart_increase">Increase quantity</string>
+    <string name="cd_cart_decrease">Decrease quantity</string>
+    <string name="cd_cart_remove">Remove from cart</string>
 </resources>

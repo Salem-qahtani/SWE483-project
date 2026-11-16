@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toolbar items added by CartFragment while the Cart tab is open (MenuProvider). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_clear_cart"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/cart_clear"
+        app:showAsAction="ifRoom" />
+</menu>
