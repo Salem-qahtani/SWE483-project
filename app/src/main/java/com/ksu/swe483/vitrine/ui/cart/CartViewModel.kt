@@ -127,6 +127,25 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Reloads the cart after a request that already succeeded on the server.
+     * Never throws (except for cancellation): a failed reload must not hide the result of the
+     * change itself, e.g. the "Order placed" dialog or the UNDO Snackbar. The old cart stays on
+     * screen and pull-to-refresh fixes it.
+     *
+     * @return true if the cart was reloaded
+     */
+    private suspend fun reloadCartAfterChange(): Boolean {
+        return try {
+            fetchCart()
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** "+" on a row. */
     fun increaseQuantity(item: CartItem) {
         if (!item.isAvailable) return   // the button is disabled anyway
@@ -187,9 +206,9 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
      * offline check, error handling and "one change at a time" rule.
      *
      * @param request   the API call to send
-     * @param onSuccess called after the change worked and the cart was reloaded
+     * @param onSuccess called after the change worked, even if reloading the cart then failed
      */
-    private fun runCartChange(request: suspend () -> Response<Unit>, onSuccess: () -> Unit = {}) {
+    private fun runCartChange(request: suspend () -> Response<Unit>, onSuccess: (() -> Unit)? = null) {
         if (_isUpdating.value == true) return   // one change at a time (no double taps)
         if (_isSubmitting.value == true) return // the cart is being turned into an order
 
@@ -205,8 +224,14 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val response = request()
                 if (response.isSuccessful) {
-                    fetchCart()
-                    onSuccess()
+                    // The change is done on the server, so onSuccess() runs even if the reload
+                    // fails (otherwise the UNDO Snackbar / "Cart cleared" would be lost).
+                    val reloaded = reloadCartAfterChange()
+                    if (onSuccess != null) {
+                        onSuccess()   // its own Snackbar is more important than "out of date"
+                    } else if (!reloaded) {
+                        _message.value = context.getString(R.string.cart_reload_failed)
+                    }
                 } else {
                     // e.g. PRODUCT_UNAVAILABLE: the old cart stays on screen, a Snackbar is enough
                     if (ErrorHandler.isAuthError(response.code())) _sessionExpired.value = true
@@ -255,16 +280,19 @@ class CartViewModel(application: Application) : AndroidViewModel(application) {
                     // If the server's answer has no total, show the total the user just confirmed.
                     val order = response.body() ?: Order()
                     val placed = if (order.totalAmount > 0) order else order.copy(totalAmount = cart.totalPrice)
-                    fetchCart()                 // the cart is now empty on the server
-                    _placedOrder.value = placed // -> confirmation dialog
+                    // Show the confirmation BEFORE reloading: if the reload fails the order is
+                    // still placed, and the user must not think it failed and order again.
+                    _placedOrder.value = placed     // -> confirmation dialog
+                    reloadCartAfterChange()         // the cart is now empty on the server
                 } else if (ErrorHandler.isAuthError(response.code())) {
                     _sessionExpired.value = true
                     _message.value = ErrorHandler.getMessage(context, response)
                 } else {
                     // Read the error first (the error body can only be read once), then reload the
                     // cart so e.g. a product that just went out of stock shows "Out of stock".
+                    // A failed reload must not replace the real error with a generic one.
                     val errorText = ErrorHandler.getMessage(context, response)
-                    fetchCart()
+                    reloadCartAfterChange()
                     _message.value = errorText
                 }
             } catch (e: CancellationException) {

@@ -80,6 +80,17 @@ class MainActivity : AppCompatActivity() {
         supportActionBar?.title = binding.bottomNav.menu.findItem(itemId).title
     }
 
+    /**
+     * Turns the bottom-nav tabs on or off. The Cart tab turns them off while an order is being
+     * placed: switching tabs would destroy the cart's ViewModel, so the order would still be
+     * placed on the server but the "Order placed" confirmation would be lost.
+     */
+    fun setTabsEnabled(enabled: Boolean) {
+        if (!::binding.isInitialized) return
+        val menu = binding.bottomNav.menu
+        for (i in 0 until menu.size()) menu.getItem(i).isEnabled = enabled
+    }
+
     // ---------------- Overflow menu ----------------
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

@@ -138,6 +138,7 @@
     <string name="cart_clear_message">All items will be removed from your cart.</string>
     <string name="cart_clear_confirm">Clear</string>
     <string name="cart_cleared">Cart cleared</string>
+    <string name="cart_reload_failed">Saved, but the cart couldn\'t be refreshed. Pull down to refresh.</string>
     <string name="cd_cart_increase">Increase quantity</string>
     <string name="cd_cart_decrease">Decrease quantity</string>
     <string name="cd_cart_remove">Remove from cart</string>

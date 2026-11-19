@@ -17,6 +17,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import com.ksu.swe483.vitrine.MainActivity
 import com.ksu.swe483.vitrine.R
 import com.ksu.swe483.vitrine.data.model.Order
 import com.ksu.swe483.vitrine.databinding.FragmentCartBinding
@@ -40,6 +41,9 @@ class CartFragment : Fragment() {
     private val viewModel: CartViewModel by viewModels()
 
     private lateinit var cartAdapter: CartAdapter
+
+    /** The "Order placed" dialog while it is open (closed in [onDestroyView] on rotation). */
+    private var orderPlacedDialog: AlertDialog? = null
 
     /**
      * Opens the details screen and reloads the cart when the user comes back, because they
@@ -171,7 +175,13 @@ class CartFragment : Fragment() {
                 startActivity(intent)
             }
         }
-        builder.show()
+        // The event is cleared only when the user closes the dialog (OK, Track order, Back or a
+        // tap outside), not right after show(), so after rotation it is shown again.
+        builder.setOnDismissListener {
+            orderPlacedDialog = null
+            viewModel.onOrderShown()
+        }
+        orderPlacedDialog = builder.show()
     }
 
     private fun observeViewModel() {
@@ -187,10 +197,7 @@ class CartFragment : Fragment() {
 
         // The order went through (one-off event, reset so rotation doesn't show it twice).
         viewModel.placedOrder.observe(viewLifecycleOwner) { order ->
-            if (order != null) {
-                showOrderPlaced(order)
-                viewModel.onOrderShown()
-            }
+            if (order != null && orderPlacedDialog == null) showOrderPlaced(order)
         }
 
         viewModel.message.observe(viewLifecycleOwner) { message ->
@@ -243,6 +250,10 @@ class CartFragment : Fragment() {
         // A quantity change / remove / clear / place order is running.
         binding.progressUpdate.isVisible = updating || submitting
 
+        // No tab switching while the order is sent, or its confirmation would be lost.
+        // (Known gap: pressing Back still closes the app; the order is then placed without a dialog.)
+        (activity as? MainActivity)?.setTabsEnabled(!submitting)
+
         // Place order: disabled while any request runs, so the order can't be sent twice.
         binding.btnPlaceOrder.isEnabled = !updating && !submitting && !loading
         binding.btnPlaceOrder.text = getString(if (submitting) R.string.order_placing else R.string.order_place)
@@ -258,6 +269,11 @@ class CartFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Rotation: close the dialog without telling the ViewModel, so the new view shows it again.
+        orderPlacedDialog?.setOnDismissListener(null)
+        orderPlacedDialog?.dismiss()
+        orderPlacedDialog = null
+        (activity as? MainActivity)?.setTabsEnabled(true)
         _binding = null
     }
 }
