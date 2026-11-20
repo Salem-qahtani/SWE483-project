@@ -6,4 +6,10 @@
     <!-- Status badges -->
     <color name="status_active">#FF2E7D32</color>
     <color name="status_inactive">#FF757575</color>
+
+    <!-- Order status badges (OrderStatus.colorRes) -->
+    <color name="status_pending">#FFEF6C00</color>
+    <color name="status_accepted">#FF1565C0</color>
+    <color name="status_ready">#FF6A1B9A</color>
+    <color name="status_completed">#FF2E7D32</color>
 </resources>

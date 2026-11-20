@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Android Studio settings differ per machine: never commit them.
+/.idea/

@@ -9,9 +9,8 @@ import com.google.gson.annotations.SerializedName
  * This class accepts both. Always read through the helpers [orderId] and [lineItems]
  * instead of the raw fields.
  *
- * TODO (teammate C): both shapes come from the API guide and have NOT been verified against
- * the live API yet. Check the real JSON (debug builds log it in Logcat, tag "okhttp.OkHttpClient")
- * before relying on them.
+ * Both shapes were checked against the live API during the PR #8 review (FR7-FR9).
+ * If the server changes, the real JSON is in Logcat in debug builds (tag "okhttp.OkHttpClient").
  *
  * Status lifecycle: Pending -> Accepted -> Ready -> Completed (customers can't change it).
  */
@@ -31,6 +30,13 @@ data class Order(
     /** The order's lines, whichever key the server used. */
     val lineItems: List<OrderItem>
         get() = items ?: orderItems ?: emptyList()
+
+    /**
+     * A short order number to show the customer, e.g. "771E8400" for a long UUID id.
+     * null when the server sent no id.
+     */
+    val displayNumber: String?
+        get() = orderId?.takeIf { it.isNotBlank() }?.take(8)?.uppercase()
 }
 
 /** Same two-shape problem: submit_order uses "order_item_id", GET orders uses "id". */
