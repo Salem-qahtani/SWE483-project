@@ -8,4 +8,4 @@ const val BASE_URL = "https://hbbrfjspweksdqpoplci.supabase.co/"   // trailing s
 const val ANON_KEY = "sb_publishable_3QVoVl_xzWQf5hVkIy7_HQ_xXB_e7tH"
 
 // Sent at registration so the new account joins our group's vitrine.
-const val GROUP_CODE = "GRP01"   // TODO: replace once the instructor assigns our group
+const val GROUP_CODE = "GRP01"
